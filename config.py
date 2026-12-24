@@ -26,6 +26,7 @@ class CustomDecoder(json.JSONDecoder):
 @dataclass
 class Motion:
     framerate: int
+    loop: bool 
     images: list[list[0, 0, 0, 0]] = None
 
 @dataclass

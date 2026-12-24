@@ -1,5 +1,6 @@
 import pygame
 import player
+import input
 
 '''
     미니 대전 격투 게임
@@ -24,10 +25,12 @@ clock = pygame.time.Clock()
 screen = pygame.display.set_mode((1200, 800))
 pygame.display.set_caption("게임 제목")
 
-ryu = player.Player("Ryu", "walk")
+ryu = player.Player("Ryu")
 ryu.load()
 frame = 0.0
 x = 0
+
+inputMgr = input.InputManager()
 
 # 3. 메인 게임 루프
 running = True
@@ -41,16 +44,25 @@ while running:
                 running = False
 
     keys = pygame.key.get_pressed()
+    ryu.velocity = pygame.math.Vector2(0.0, 0.0)
     if keys[pygame.K_LEFT] or keys[pygame.K_a]:
-        ryu.velocity = pygame.math.Vector2(-2.0, 0.0)
+        ryu.velocity += pygame.math.Vector2(-2.0, 0.0)
     if keys[pygame.K_RIGHT] or keys[pygame.K_d]:
-        ryu.velocity = pygame.math.Vector2(2.0, 0.0)
+        ryu.velocity += pygame.math.Vector2(2.0, 0.0)
+    if keys[pygame.K_UP] or keys[pygame.K_w]:
+        ryu.velocity += pygame.math.Vector2(0.0, 2.0)
+        ryu.target = pygame.math.Vector2(0.0, 100.0)
+    if keys[pygame.K_DOWN] or keys[pygame.K_s]:
+        ryu.velocity += pygame.math.Vector2(0.0, -1.0)
 
-    frame = (frame + dt)  # 초당 8프레임
-    x = (x + 120 * dt) % 640        # 초당 120픽셀 이동
-    screen.fill((85, 170, 255))          # 배경을 검은색으로 채우기
+    inputMgr.push(keys)
+    inputMgr.update()
+
+    frame = (frame + dt) # 초당 8프레임
+    x = (x + 120 * dt) % 640 # 초당 120픽셀 이동
+    screen.fill((85, 170, 255)) # 배경을 검은색으로 채우기
     ryu.render(screen, frame)
-    pygame.display.flip()   # 화면 업데이트
+    pygame.display.flip() # 화면 업데이트
 
 # 4. Pygame 종료 및 리소스 해제
 pygame.quit()
